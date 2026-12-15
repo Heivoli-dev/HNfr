@@ -6,11 +6,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Les logiciels Heivoli Network pour Nintendo Wii : découvre les prochaines publications." />
+    <meta name="description" content="Découvre HN Connect : transfère tes fichiers entre ton PC et ta Wii en réseau local. Téléchargements Wii, Windows et Linux." />
     <meta property="og:site_name" content="Heivoli Network" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="Logiciels — Heivoli Network" />
+    <meta property="og:title" content="Logiciels Wii — Heivoli Network" />
     <meta property="og:description" content="Les logiciels Heivoli Network pour Nintendo Wii : découvre les prochaines publications." />
     <meta property="og:url" content="https://heivoli-network.fr/logiciels-wii.html" />
     <meta property="og:image" content="https://heivoli-network.fr/assets/og-banner.png" />
@@ -18,7 +18,7 @@
     <meta property="og:image:height" content="600" />
     <meta property="og:image:alt" content="Heivoli Network" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Logiciels — Heivoli Network" />
+    <meta name="twitter:title" content="Logiciels Wii — Heivoli Network" />
     <meta name="twitter:description" content="Les logiciels Heivoli Network pour Nintendo Wii : découvre les prochaines publications." />
     <meta name="twitter:image" content="https://heivoli-network.fr/assets/og-banner.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=2" />
@@ -49,11 +49,33 @@
         <h1>Les logiciels<br><em>Wii.</em></h1>
         <p>Retrouve ici les logiciels Heivoli Network pour ta Wii.</p>
       </section>
-      <section class="software-card console-coming" aria-labelledby="wii-coming-title">
-        <img src="assets/wii-console.png" alt="Wii blanche avec sa télécommande" width="1260" height="1280" />
-        <div><p class="console-label">EN PRÉPARATION</p><h2 id="wii-coming-title">À venir sur Wii.</h2><p class="console-description">Les logiciels Wii seront disponibles ici dès leur publication.</p><a class="console-back" href="logiciels.html">← Toutes les consoles</a></div>
-      </section>
+      <article class="software-card" data-release-repo="Heivoli-dev/hn-connect">
+        <div class="software-copy">
+          <img class="software-icon" src="assets/logo-hn-connect.png" alt="Logo de HN Connect" width="512" height="512" />
+          <p class="software-label">PREMIER LOGICIEL WII</p>
+          <h2>HN <em>Connect</em></h2>
+          <p>Transfère tes fichiers entre ton ordinateur et ta Wii sur le réseau local. Parcours la carte SD ou le stockage USB depuis le PC, puis envoie ou récupère tes fichiers sans retirer la carte de la console.</p>
+          <ul class="software-features">
+            <li>Explorateur des fichiers de la carte SD et du stockage USB FAT</li>
+            <li>Envoi et récupération de fichiers, avec glisser-déposer depuis le PC</li>
+            <li>Connexion avec l’adresse IP et un code temporaire affichés sur la Wii</li>
+            <li>Progression, débit et annulation des transferts</li>
+            <li>Mises à jour automatiques, désactivables dans l’application PC</li>
+            <li>Client PC disponible sur Windows et Linux</li>
+          </ul>
+        </div>
+        <div class="software-downloads">
+          <p class="release-note">Dernière version publiée<br><strong data-release-version>v0.1.2</strong> <span class="release-date" data-release-date>· 14 déc. 2026</span></p>
+          <a class="download-button download-pc" data-release-asset="hn-connect-wii.zip" href="https://github.com/Heivoli-dev/hn-connect/releases/latest/download/hn-connect-wii.zip" target="_blank" rel="noopener noreferrer"><span>Nintendo Wii · Homebrew Channel</span><strong>Télécharger le pack Wii</strong><small data-release-size data-prefix="hn-connect-wii.zip · ">hn-connect-wii.zip · 0,2 Mo</small></a>
+          <a class="download-button download-3ds" data-release-asset="hn-connect-windows-x64.zip" href="https://github.com/Heivoli-dev/hn-connect/releases/latest/download/hn-connect-windows-x64.zip" target="_blank" rel="noopener noreferrer"><span>Windows · 64 bits</span><strong>Télécharger le client PC</strong><small data-release-size data-prefix="hn-connect-windows-x64.zip · ">hn-connect-windows-x64.zip · 38,3 Mo</small></a>
+          <a class="download-button download-3ds" data-release-asset="hn-connect-linux-x64.zip" href="https://github.com/Heivoli-dev/hn-connect/releases/latest/download/hn-connect-linux-x64.zip" target="_blank" rel="noopener noreferrer"><span>Linux · 64 bits</span><strong>Télécharger le client Linux</strong><small data-release-size data-prefix="hn-connect-linux-x64.zip · ">hn-connect-linux-x64.zip · 70 Mo</small></a>
+          <p class="release-note">Version macOS à venir.</p>
+          <a class="github-link" href="https://github.com/Heivoli-dev/hn-connect" target="_blank" rel="noopener noreferrer">Voir le projet et le guide d’installation sur GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <aside class="software-help"><span aria-hidden="true">i</span><p>Pour commencer, extrais le pack Wii à la racine d’une carte SD FAT32 : le fichier doit se trouver dans <strong>sd:/apps/hn-connect/boot.dol</strong>. Lance HN Connect depuis le Homebrew Channel, puis ouvre le client sur ton ordinateur. Connecte les deux appareils au même réseau local et saisis sur le PC l’adresse IP, le port et le code affichés par la Wii.</p></aside>
     </main>
+    <script src="logiciels-releases.js?v=home-2" defer></script>
     <footer class="section-shell site-legal-footer"><p><a href="conditions.html#conditions">Conditions d’utilisation</a> · <a href="conditions.html#regles">Règles de la communauté</a> · <a href="conditions.html#confidentialite">Confidentialité</a> · <a href="mailto:contact@heivoli-network.fr">contact@heivoli-network.fr</a></p></footer>
       <script type="module" src="sons.js?v=1"></script>
       <script type="module" src="site-account.js?v=mail-1"></script>
