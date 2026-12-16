@@ -1,3 +1,4 @@
+import { forumRead, forumWrite } from './forum.js';
 export const PROJECT = 'heivoli-network-408f3';
 export const API_KEY = 'AIzaSyDKXFI0a1H1lnWIRI-qXor45RQ5R5qAMJk';
 export const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
@@ -56,6 +57,10 @@ export async function networkAPI(request,env) {
       return reply({ready:check.ok||check.status===404},check.ok||check.status===404?200:503);
     } catch { return reply({ready:false},503); }
   }
+  if(request.method==='GET' && new URL(request.url).pathname.startsWith('/api/forum/')) {
+    try { const result=await forumRead(request,env); return reply(result.data,result.status||200); }
+    catch { return reply({error:'Le forum est temporairement indisponible.'},503); }
+  }
   if(request.method!=='POST') return reply({error:'Méthode refusée.'},405);
   try {
     const bearer=request.headers.get('Authorization')||'';
@@ -89,14 +94,18 @@ export async function networkAPI(request,env) {
         await commit([{delete:`${ROOT}/networkBans/${body.id}`}]); return reply({ok:true});
       }
       if(!/^[A-Za-z0-9_-]{1,128}$/.test(body.uid||'') || body.uid===user.localId || typeof body.reason!=='string' || !body.reason.trim() || body.reason.length>300 || ![1,24,168,720,'permanent'].includes(body.hours)) return reply({error:'Compte, motif ou durée invalide.'},400);
-      const history=await read(`networkUsers/${body.uid}`);
+      let history=await read(`networkUsers/${body.uid}`);
+      if ((!history?.ipHash || Date.parse(history.expiresAt)<Date.now()) && env.FORUM_DB) {
+        const last=await env.FORUM_DB.prepare('SELECT ip_hash,last_write FROM forum_throttle WHERE uid=? AND last_write>?').bind(body.uid,Date.now()-30*86400000).first();
+        if(last) history={ipHash:last.ip_hash,expiresAt:new Date(last.last_write+30*86400000).toISOString()};
+      }
       if(!history?.ipHash || Date.parse(history.expiresAt)<Date.now()) return reply({error:'Aucune connexion récente enregistrée pour ce compte. Tu peux le bannir par compte.'},409);
       const expiry=body.hours==='permanent'?{nullValue:null}:timestamp(Date.now()+body.hours*3600000);
       const fields={reason:field(body.reason.trim()),expiresAt:expiry,createdAt:timestamp(Date.now()),createdBy:field(user.localId)};
       await commit([update(`bans/${body.uid}`,fields),update(`networkBans/${history.ipHash}`,{...fields,uid:field(body.uid)})]); return reply({ok:true});
     }
-    if(path!=='/api/permit') return reply({error:'Route inconnue.'},404);
-    const patterns={profile:/^[A-Za-z0-9:_-]{1,128}$/,comment:/^[A-Za-z0-9_-]{1,1500}\/[A-Za-z0-9_-]{1,128}$/,ticket:/^[A-Za-z0-9_-]{1,128}$/,message:/^[A-Za-z0-9_-]{1,1500}\/[A-Za-z0-9_-]{1,128}$/};
+    if(path!=='/api/permit' && !path.startsWith('/api/forum/')) return reply({error:'Route inconnue.'},404);
+    const patterns={forum:/^forum$/,profile:/^[A-Za-z0-9:_-]{1,128}$/,comment:/^[A-Za-z0-9_-]{1,1500}\/[A-Za-z0-9_-]{1,128}$/,ticket:/^[A-Za-z0-9_-]{1,128}$/,message:/^[A-Za-z0-9_-]{1,1500}\/[A-Za-z0-9_-]{1,128}$/};
     if(!patterns[body.action]?.test(body.target||'')) return reply({error:'Demande invalide.'},400);
     const ip=request.headers.get('CF-Connecting-IPv6')||request.headers.get('CF-Connecting-IP');
     if(!ip || !request.cf) return reply({error:'Connexion non vérifiable.'},403);
@@ -116,6 +125,12 @@ export async function networkAPI(request,env) {
     const ipHash=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',hashKey,new TextEncoder().encode(ip.toLowerCase()))),v=>v.toString(16).padStart(2,'0')).join('');
     const networkBan=await read(`networkBans/${ipHash}`);
     if(!founder && active(networkBan)) return reply({error:`Cette connexion est bannie. Motif : ${networkBan.reason}. Les annonces restent accessibles.`},403);
+    if(path.startsWith('/api/forum/')) {
+      const profile=await read(`profiles/${user.localId}`);
+      const admin=founder || (user.emailVerified && user.email && !!await read(`admins/${encodeURIComponent(user.email)}`));
+      const result=await forumWrite({env,path,body,user,admin,ipHash,name:(profile?.displayName||user.displayName||'Membre').slice(0,120)});
+      return reply(result.data,result.status||200);
+    }
     const id=crypto.randomUUID(), now=Date.now();
     await commit([
       {...update(`writePermits/${id}`,{uid:field(user.localId),action:field(body.action),target:field(body.target),ipHash:field(ipHash),expiresAt:timestamp(now+60000),usedAt:{nullValue:null}}),currentDocument:{exists:false}},

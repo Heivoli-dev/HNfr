@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS forum_topics (
+ seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE,category TEXT NOT NULL,title TEXT NOT NULL,text TEXT NOT NULL,
+ author_uid TEXT NOT NULL,author_name TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,
+ replies INTEGER NOT NULL DEFAULT 0,locked INTEGER NOT NULL DEFAULT 0,hidden INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS forum_topics_feed ON forum_topics(hidden,seq DESC);
+CREATE INDEX IF NOT EXISTS forum_topics_category ON forum_topics(category,hidden,seq DESC);
+CREATE TABLE IF NOT EXISTS forum_posts (seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE,topic_id TEXT NOT NULL REFERENCES forum_topics(id),text TEXT NOT NULL,author_uid TEXT NOT NULL,author_name TEXT NOT NULL,created_at INTEGER NOT NULL,hidden INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS forum_posts_thread ON forum_posts(topic_id,hidden,seq);
+CREATE TABLE IF NOT EXISTS forum_throttle (uid TEXT PRIMARY KEY,last_write INTEGER NOT NULL,nonce TEXT NOT NULL,ip_hash TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS forum_moderation (seq INTEGER PRIMARY KEY AUTOINCREMENT,actor_uid TEXT NOT NULL,target_id TEXT NOT NULL,operation TEXT NOT NULL,created_at INTEGER NOT NULL);

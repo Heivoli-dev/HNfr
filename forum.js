@@ -1,0 +1,39 @@
+import { getApps,getApp,initializeApp } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js';
+import { getAuth,onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js';
+import { getFirestore,doc,getDoc } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
+import { challenge } from './turnstile.js';
+const SERVER='https://heivoli-discord-auth.heivoli-discord-auth.workers.dev';
+const app=getApps().length?getApp():initializeApp({apiKey:'AIzaSyDKXFI0a1H1lnWIRI-qXor45RQ5R5qAMJk',authDomain:'heivoli-network-408f3.firebaseapp.com',projectId:'heivoli-network-408f3',appId:'1:761703200496:web:967e8fd7330db657ca7435'});
+const auth=getAuth(app),db=getFirestore(app),params=new URLSearchParams(location.search),topicId=params.get('id'),category=params.get('category')||'';
+const content=document.querySelector('#forum-content'),status=document.querySelector('#forum-status'),more=document.querySelector('#load-more'),replyForm=document.querySelector('#reply-form'),dialog=document.querySelector('#topic-dialog');
+let cursor=null,moderator=false,currentTopic=null,busy=false;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+const date=value=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(new Date(value));
+function author(uid,name){const a=el('a','','forum-author');a.href=`profil.html?uid=${encodeURIComponent(uid)}`;a.append(el('span',(name||'M').slice(0,1).toUpperCase()),document.createTextNode(name||'Membre'));return a;}
+async function api(path,body){
+  const options=body?{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${await auth.currentUser.getIdToken()}`},body:JSON.stringify({...body,action:'forum',target:'forum',turnstileToken:await challenge(SERVER,'forum')})}:{};
+  const response=await fetch(`${SERVER}/api/forum/${path}`,options),data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Le forum est indisponible. Réessaie.');return data;
+}
+function controls(id,post=false){const bar=el('div','','forum-moderation');for(const [operation,label]of post?[['hide-post','Masquer la réponse']]:[['lock','Fermer'],['unlock','Rouvrir'],['hide-topic','Masquer le sujet']]){const b=el('button',label);b.type='button';b.onclick=async()=>{if(!confirm(`${label} ?`))return;b.disabled=true;try{await api('moderate',{id,operation});location.reload();}catch(e){status.textContent=e.message;b.disabled=false;}};bar.append(b);}bar.hidden=!moderator;return bar;}
+function post(row,first=false){const article=el('article','','forum-post'),head=el('div','','forum-post-head');head.append(author(row.author_uid,row.author_name),el('time',date(row.created_at)));article.append(head,el('p',row.text,'forum-post-text'));if(!first)article.append(controls(row.id,true));return article;}
+function syncMember(){document.querySelector('#new-topic').hidden=!moderator;document.querySelector('#forum-account').textContent=auth.currentUser?'Mon profil':'Se connecter';replyForm.hidden=!topicId||!currentTopic||currentTopic.locked||!auth.currentUser;document.querySelectorAll('.forum-moderation').forEach(n=>n.hidden=!moderator);}
+async function load(append=false){more.disabled=true;try{
+ if(topicId){const data=await api(`topic?id=${encodeURIComponent(topicId)}${append?`&after=${cursor}`:''}`);currentTopic=data.topic;if(!append){content.replaceChildren();const heading=el('div','','forum-thread-title');heading.append(el('h2',data.topic.title),el('small',data.topic.locked?'Discussion fermée':'Discussion ouverte'));heading.append(controls(data.topic.id));content.append(heading,post(data.topic,true));document.title=`${data.topic.title} — Forum HN`;}data.posts.forEach(p=>content.append(post(p)));cursor=data.next;syncMember();}
+ else{const data=await api(`topics?category=${encodeURIComponent(category)}${append?`&before=${cursor}`:''}`);if(!append){const head=el('div','','forum-table-heading');head.append(el('span','Discussions'),el('span','Réponses'),el('span','Activité'));content.replaceChildren(head);}if(!data.topics.length&&!append){const empty=el('div','','forum-empty');empty.append(el('strong','La prochaine discussion commence avec toi.'),el('p','Partage une idée, pose une question ou présente-toi !'));content.append(empty);}for(const t of data.topics){const row=el('article','','forum-topic'),intro=el('div'),title=el('h3'),link=el('a',`${t.locked?'▧ ':''}${t.title}`);link.href=`forum.html?id=${encodeURIComponent(t.id)}`;title.append(link);const meta=el('small'),cat=el('span',data.categories.find(c=>c.id===t.category)?.name||t.category,'category-label'),a=el('a',t.author_name);a.href=`profil.html?uid=${encodeURIComponent(t.author_uid)}`;meta.append(cat,a);intro.append(title,meta);row.append(intro,el('span',String(t.replies),'count'),el('time',date(t.updated_at)));content.append(row);}cursor=data.next;}
+ status.textContent='';more.hidden=!cursor;
+ }catch(e){status.textContent=e.message;if(!append)content.replaceChildren(el('div','Les discussions ne peuvent pas être affichées pour le moment.','forum-empty'));}finally{more.disabled=false;}}
+onAuthStateChanged(auth,async user=>{moderator=!!user?.emailVerified&&user.email==='heivolipro@gmail.com';syncMember();if(user?.emailVerified&&user.email&&!moderator){try{const uid=user.uid,admin=await getDoc(doc(db,'admins',user.email));if(auth.currentUser?.uid===uid){moderator=admin.exists();syncMember();}}catch{}}});
+document.querySelectorAll('.forum-category').forEach(a=>{const c=new URL(a.href).searchParams.get('category')||'';if(!topicId&&c===category)a.setAttribute('aria-current','page');});
+document.querySelector('#new-topic').onclick=()=>{if(!moderator)return;if(!auth.currentUser){status.textContent='Connecte-toi avec ton compte HN pour ouvrir un sujet.';document.querySelector('#forum-account').focus();return;}dialog.showModal();document.querySelector('#topic-title').focus();};
+for (const mode of ['categories','latest']) document.querySelector(`#show-${mode}`).onclick=()=>{
+ document.querySelector('.forum-layout').classList.toggle('latest-only',mode==='latest');
+ for (const other of ['categories','latest']) { const button=document.querySelector(`#show-${other}`);button.classList.toggle('active',other===mode);button.setAttribute('aria-pressed',String(other===mode)); }
+};
+document.querySelector('#cancel-topic').onclick=()=>dialog.close();more.onclick=()=>load(true);
+document.querySelector('#topic-form').onsubmit=async event=>{event.preventDefault();if(busy||!auth.currentUser||!moderator)return;busy=true;const b=event.target.querySelector('button[type=submit]');b.disabled=true;const s=document.querySelector('#topic-status');s.textContent='Publication en cours…';try{const result=await api('topics',{title:document.querySelector('#topic-title').value,category:document.querySelector('#topic-category').value,text:document.querySelector('#topic-text').value});location.href=`forum.html?id=${result.id}`;}catch(e){s.textContent=e.message;}finally{busy=false;b.disabled=false;}};
+replyForm.onsubmit=async event=>{event.preventDefault();if(busy||!auth.currentUser)return;busy=true;const b=replyForm.querySelector('button');b.disabled=true;status.textContent='Publication en cours…';try{await api('reply',{topicId,text:document.querySelector('#reply-text').value});document.querySelector('#reply-text').value='';await load(false);}catch(e){status.textContent=e.message;}finally{busy=false;b.disabled=false;}};
+if (location.hostname==='127.0.0.1' && params.has('apercu')) {
+ status.textContent='Aperçu du forum · ouverture après activation.';
+ const empty=el('div','','forum-empty');empty.append(el('strong','Bienvenue dans ton nouvel espace communautaire.'),el('p','Les premières discussions arrivent bientôt.'));content.append(empty);
+} else load();

@@ -2,10 +2,21 @@
   "name": "heivoli-discord-auth",
   "main": "src/index.js",
   "compatibility_date": "2025-04-01",
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "DISCORD_CLIENT_ID": "1465787972870869236",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFtzZOIIVAoawGg_",
     "TURNSTILE_ENABLED": "true"
-  }
+  },
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "FORUM_DB",
+      "database_name": "hn-forum",
+      "database_id": "2de86876-ac4e-42ae-b734-b49696de3757",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

@@ -85,3 +85,10 @@ test('signup captcha validates anonymous tokens with Cloudflare before unlocking
     assert.equal((await networkAPI(req('token'),env)).status,503);
   } finally { global.fetch=original; }
 });
+
+test('forum public reads are independent of Firebase and writes still enforce account and IP bans',async()=>{
+  const read=new Request('https://worker.test/api/forum/topics',{headers:{Origin:'https://heivoli-network.fr'}});
+  assert.equal((await networkAPI(read,{})).status,503);
+  assert.equal((await run({action:'forum',target:'forum',text:'Salut'},{path:'forum/topics',accountBanned:true})).status,403);
+  assert.equal((await run({action:'forum',target:'forum',text:'Salut'},{path:'forum/topics',ipBanned:true})).status,403);
+});
