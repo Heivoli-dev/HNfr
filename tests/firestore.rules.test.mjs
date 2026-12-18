@@ -262,3 +262,21 @@ test('ticket reply markers and member read receipts', async () => {
   await assertFails(updateDoc(doc(user('bob'), 'tickets/t1'), { memberSeenAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(doc(founder(), 'tickets/t1'), { status: 'closed', updatedAt: serverTimestamp() }));
 });
+
+test('moderators can pre-ban verified emails and Discord IDs without an existing HN account',async()=>{
+ const ban={kind:'email',value:'blocked@example.com',reason:'Spam',expiresAt:null,createdAt:serverTimestamp(),createdBy:'founder'};
+ await assertSucceeds(rawSetDoc(doc(founder(),'identityBans/email:blocked@example.com'),ban));
+ const blocked=user('brand-new',{email:'Blocked@example.com',email_verified:true});
+ await assertSucceeds(getDoc(doc(blocked,'identityBans/email:blocked@example.com')));
+ await assertFails(setDoc(doc(blocked,'profiles/brand-new'),{displayName:'Test',bio:'',photoURL:'',updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(user(),'identityBans/email:blocked@example.com')));
+ await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),'identityBans')));
+ await assertFails(rawSetDoc(doc(user(),'identityBans/email:other@example.com'),{...ban,value:'other@example.com',createdBy:'alice'}));
+ await assertFails(rawSetDoc(doc(founder(),'identityBans/email:heivolipro@gmail.com'),{...ban,value:'heivolipro@gmail.com'}));
+ const discordId='123456789012345678';
+ await assertSucceeds(rawSetDoc(doc(founder(),'identityBans/discord:'+discordId),{...ban,kind:'discord',value:discordId}));
+ await env.withSecurityRulesDisabled(ctx=>rawSetDoc(doc(ctx.firestore(),'announcements/a'),announcement));
+ await assertFails(post(user('discord-'+discordId,{discordId}), 'blocked-discord', {},'discord-'+discordId));
+ await assertSucceeds(deleteDoc(doc(founder(),'identityBans/email:blocked@example.com')));
+ await assertSucceeds(setDoc(doc(blocked,'profiles/brand-new'),{displayName:'Test',bio:'',photoURL:'',updatedAt:serverTimestamp()}));
+});

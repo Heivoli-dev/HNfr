@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="navigation.css?v=rules-1" />
     <link rel="stylesheet" href="theme-blanc.css" />
       <link rel="stylesheet" href="moderation.css?v=1" />
-  </head>
+  <link rel="stylesheet" href="access-guard.css?v=1" /></head>
   <body class="profile-page"><!--email_off-->
     <div class="page-glow glow-one" aria-hidden="true"></div><div class="page-glow glow-two" aria-hidden="true"></div>
     <header class="site-header"><a class="brand" href="index.html" aria-label="Heivoli Network — accueil"><span class="brand-image-frame"><img class="brand-image" src="https://i.ibb.co/b5B2zZrW/Design-sans-titre-removebg-preview.png" alt="HN" width="500" height="500" /></span></a>
@@ -88,7 +88,17 @@
           </details>
           <p id="ban-status" class="auth-status" role="status"></p>
           <div id="ban-list" class="admin-announcements"></div>
-          <h3>Dernières sanctions</h3>
+          <h3>Bannir un identifiant sans compte</h3>
+<form id="identity-ban-form" class="admin-form">
+<label>Type d’identifiant<select id="identity-kind"><option value="email">Adresse e-mail</option><option value="discord">Identifiant Discord numérique</option></select></label>
+<label>Identifiant<input id="identity-value" required maxlength="254" placeholder="exemple@domaine.fr ou identifiant Discord" /></label>
+<label>Motif<textarea id="identity-reason" required maxlength="300"></textarea></label>
+<label>Durée<select id="identity-duration"><option value="24">24 heures</option><option value="168">7 jours</option><option value="720">30 jours</option><option value="permanent">Permanent</option></select></label>
+<p class="form-hint">Aucun compte HN requis. Le blocage prend effet avec l’adresse e-mail vérifiée ou l’identifiant Discord utilisé à la connexion. Un pseudo Discord ne suffit pas.</p>
+<button class="button button-primary" type="submit">Bannir cet identifiant</button>
+<p id="identity-status" role="status"></p></form>
+<div id="identity-ban-list" class="admin-announcements"></div>
+<h3>Dernières sanctions</h3>
           <div id="sanction-list" class="admin-announcements"></div>
           <h3>Connexions bannies</h3>
           <div id="network-ban-list" class="admin-announcements"></div>
@@ -97,10 +107,10 @@
         <div id="admin-announcements" class="admin-announcements"></div>
       </section>
     </main>
-    <script type="module" src="admin.js?v=mail-1"></script>
+    <script type="module" src="admin.js?v=identities-1"></script>
   <footer class="section-shell site-legal-footer"><p><a href="conditions.html#conditions">Conditions d’utilisation</a> · <a href="conditions.html#regles">Règles de la communauté</a> · <a href="conditions.html#confidentialite">Confidentialité</a> · <a href="mailto:contact@heivoli-network.fr">contact@heivoli-network.fr</a></p></footer>
       <script type="module" src="sons.js?v=1"></script>
       <script type="module" src="site-account.js?v=mail-1"></script>
       <script type="module" src="menu3ds.js?v=1"></script>
-  <!--/email_off--></body>
+  <!--/email_off--><script type="module" src="access-guard.js?v=1"></script></body>
 </html>

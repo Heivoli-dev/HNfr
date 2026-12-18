@@ -11,15 +11,16 @@ const request=(body,path='permit',extra={})=>{
   const r=new Request(`https://worker.test/api/${path}`,{method:'POST',headers:{Origin:'https://heivoli-network.fr',Authorization:'Bearer fake-test-token','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(body),...extra});
   Object.defineProperty(r,'cf',{value:{}}); return r;
 };
-async function run(body,{uid='alice',founder=false,ipBanned=false,accountBanned=false,history=true,path='permit',turnstile=false,verification={success:true,hostname:'heivoli-network.fr',action:'comment'}}={}) {
+async function run(body,{uid='alice',founder=false,ipBanned=false,accountBanned=false,identityBanned=false,emailVerified=true,history=true,path='permit',turnstile=false,verification={success:true,hostname:'heivoli-network.fr',action:'comment'}}={}) {
   const original=global.fetch,commits=[];
   global.fetch=async(url,options={})=>{
     url=String(url);
     if(url.includes('/turnstile/v0/siteverify')) return Response.json(verification);
-    if(url.includes('accounts:lookup')) return Response.json({users:[{localId:uid,email:founder?'heivolipro@gmail.com':'alice@example.com',emailVerified:true}]});
+    if(url.includes('accounts:lookup')) return Response.json({users:[{localId:uid,email:founder?'heivolipro@gmail.com':'alice@example.com',emailVerified}]});
     if(url==='https://oauth2.googleapis.com/token') return Response.json({access_token:'test-oauth'});
     if(url.endsWith(':commit')) {commits.push(JSON.parse(options.body).writes); return Response.json({writeResults:[]});}
     if(url.includes('/networkBans/') && ipBanned || url.endsWith(`/bans/${uid}`) && accountBanned) return Response.json({fields:{reason:{stringValue:'Spam'},expiresAt:{nullValue:null}}});
+    if(url.includes('/identityBans/') && identityBanned) return Response.json({fields:{reason:{stringValue:'Identifiant bloqué'},expiresAt:{nullValue:null}}});
     if(url.includes('/networkUsers/') && history) return Response.json({fields:{ipHash:{stringValue:'a'.repeat(64)},expiresAt:{timestampValue:new Date(Date.now()+60000).toISOString()}}});
     return new Response('',{status:404});
   };
@@ -91,4 +92,11 @@ test('forum public reads are independent of Firebase and writes still enforce ac
   assert.equal((await networkAPI(read,{})).status,503);
   assert.equal((await run({action:'forum',target:'forum',text:'Salut'},{path:'forum/topics',accountBanned:true})).status,403);
   assert.equal((await run({action:'forum',target:'forum',text:'Salut'},{path:'forum/topics',ipBanned:true})).status,403);
+});
+
+test('pre-existing identity bans block new Google and Discord accounts without trusting caller-supplied identity',async()=>{
+ const body={action:'profile',target:'new-account',email:'safe@example.com'};
+ assert.equal((await run(body,{identityBanned:true,uid:'new-account'})).status,403);
+ assert.equal((await run({...body,target:'discord-123456789012345678'},{identityBanned:true,uid:'discord-123456789012345678'})).status,403);
+ assert.equal((await run(body,{identityBanned:true,emailVerified:false,uid:'new-account'})).status,200);
 });

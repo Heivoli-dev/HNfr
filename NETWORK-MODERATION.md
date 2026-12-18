@@ -52,3 +52,12 @@ Sans `TURNSTILE_ENABLED=true`, les contrôles de modération précédents contin
 à fonctionner mais Turnstile n’est pas actif. Une configuration activée sans clés
 refuse les écritures. Chaque envoi utilise un nouveau jeton validé côté serveur.
 Documentation : https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+
+
+## Identifiants bannis sans compte
+
+`identityBans/email:adresse-normalisee` et `identityBans/discord:snowflake` permettent à la modération de réserver un blocage avant toute inscription. Les e-mails sont comparés en minuscules uniquement lorsqu’ils sont vérifiés. Les identifiants Discord sont numériques et proviennent des identités émises par le serveur, pas d’un pseudo libre. La liste est privée à la modération ; chaque membre ne peut consulter que ses propres identifiants. Le contrôle est appliqué aux règles Firestore et aux écritures du Worker, ainsi qu’à un écran d’accès suspendu présent sur toutes les pages principales. Le fondateur et l’identifiant propre du modérateur sont protégés à la création.
+
+Les bans par compte, IP et identifiant restent indépendants. Une levée de ban d’identifiant ne supprime pas un autre ban. Les documents temporaires expirés ne bloquent plus, mais restent enregistrés jusqu’à leur retrait. Aucun identifiant n’est banni lors du déploiement.
+
+Le site reste public pour les visiteurs anonymes. Le blocage complet d’affichage concerne la session connectée reconnue ; il ne rend pas les contenus publics confidentiels et ne peut pas identifier une visite anonyme par son e-mail ou son Discord.

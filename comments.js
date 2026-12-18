@@ -1,7 +1,7 @@
 import { profileIdentity } from './profiles.js';
 import { collection, deleteDoc, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 import { commentModerationError } from "./comment-moderation.js";
-import { watchBan } from './ban-status.js';
+import { watchBan } from './ban-status.js?v=identities-1';
 import { authorizeWrite } from './network-access.js';
 import { openModeration } from './moderation.js?v=3';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js";

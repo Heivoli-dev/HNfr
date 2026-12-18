@@ -17,10 +17,36 @@ service cloud.firestore {
     function text(value, min, max) {
       return value is string && value.size() >= min && value.size() <= max;
     }
+    function activeBan(path) {
+      return exists(path) && (get(path).data.expiresAt == null || get(path).data.expiresAt > request.time);
+    }
+    function ownIdentity(id) {
+      return signedIn() && ((verifiedEmail() && id == 'email:' + request.auth.token.email.lower())
+        || (request.auth.token.get('discordId', '') != '' && id == 'discord:' + request.auth.token.discordId));
+    }
     function isBanned() {
-      let path = /databases/$(database)/documents/bans/$(request.auth.uid);
-      return signedIn() && !isFounder() && exists(path)
-        && (get(path).data.expiresAt == null || get(path).data.expiresAt > request.time);
+      return signedIn() && !isFounder() && (
+        activeBan(/databases/$(database)/documents/bans/$(request.auth.uid))
+        || (verifiedEmail() && activeBan(/databases/$(database)/documents/identityBans/$('email:' + request.auth.token.email.lower())))
+        || (request.auth.token.get('discordId', '') != '' && activeBan(/databases/$(database)/documents/identityBans/$('discord:' + request.auth.token.discordId)))
+      );
+    }
+    match /identityBans/{id} {
+      allow get: if ownIdentity(id) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && !ownIdentity(id)
+        && request.resource.data.keys().hasOnly(['kind','value','reason','expiresAt','createdAt','createdBy'])
+        && request.resource.data.keys().hasAll(['kind','value','reason','expiresAt','createdAt','createdBy'])
+        && id == request.resource.data.kind + ':' + request.resource.data.value
+        && ((request.resource.data.kind == 'email' && text(request.resource.data.value, 3, 254)
+          && request.resource.data.value == request.resource.data.value.lower()
+          && request.resource.data.value.matches('[^/@\\s]+@[^/@\\s]+[.][^/@\\s]+')
+          && request.resource.data.value != 'heivolipro@gmail.com')
+          || (request.resource.data.kind == 'discord' && request.resource.data.value.matches('[0-9]{17,20}')))
+        && text(request.resource.data.reason,1,300)
+        && (request.resource.data.expiresAt == null || (request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time))
+        && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
+      allow delete: if isAdmin();
     }
     function networkBlocked(hash) {
       let path = /databases/$(database)/documents/networkBans/$(hash);

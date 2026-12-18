@@ -1,0 +1,10 @@
+import {getApp,getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js';
+import {getFirestore} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
+import {watchBan} from './ban-status.js?v=identities-1';
+const app=getApps().length?getApp():initializeApp({apiKey:'AIzaSyDKXFI0a1H1lnWIRI-qXor45RQ5R5qAMJk',authDomain:'heivoli-network-408f3.firebaseapp.com',projectId:'heivoli-network-408f3',storageBucket:'heivoli-network-408f3.firebasestorage.app',messagingSenderId:'761703200496',appId:'1:761703200496:web:967e8fd7330db657ca7435'});
+const auth=getAuth(app),db=getFirestore(app);let stop;
+const screen=document.createElement('div');screen.id='hn-access-screen';screen.hidden=true;screen.setAttribute('role','alert');
+const panel=document.createElement('section'),title=document.createElement('h1'),message=document.createElement('p'),contact=document.createElement('a'),exit=document.createElement('button');
+contact.href='mailto:contact@heivoli-network.fr';contact.textContent='Contacter la modération';exit.textContent='Se déconnecter';exit.type='button';exit.onclick=()=>signOut(auth);panel.append(title,message,contact,document.createElement('br'),document.createElement('br'),exit);screen.append(panel);document.body.append(screen);
+onAuthStateChanged(auth,user=>{stop?.();document.documentElement.classList.remove('hn-access-blocked');screen.hidden=true;if(!user)return;stop=watchBan(db,user,state=>{screen.hidden=!state.blocked;document.documentElement.classList.toggle('hn-access-blocked',state.blocked);title.textContent=state.banned?'Accès suspendu':'Vérification du compte';message.textContent=state.message;});});

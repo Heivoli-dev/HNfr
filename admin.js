@@ -1,9 +1,10 @@
+import { normalizeIdentity } from './identity-bans.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js";
 import { setupGoogleLogin } from "./google-login.js";
 import { formatAnnouncementDate } from "./announcement-date.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
-import { watchBan } from './ban-status.js?v=2';
+import { watchBan } from './ban-status.js?v=identities-1';
 import { networkRequest } from './network-access.js';
 import { sendMail } from './mail-notify.js?v=1';
 import { listMembers, openModeration } from './moderation.js?v=3';
@@ -38,6 +39,7 @@ let isAdmin = false;
 let isFounder = false;
 let stopAdminList = null;
 let stopBanList = null, stopOwnBan = null, stopNetworkBans = null, stopSanctions = null;
+let stopIdentityBans = null;
 let members = new Map();
 const banForm = document.querySelector('#ban-form');
 const banStatus = document.querySelector('#ban-status');
@@ -92,6 +94,15 @@ function startBans() {
     drawMembers();
     if (requestedBan) { openModeration({ db, auth, uid: requestedBan, name: members.get(requestedBan)?.name || '', action: 'ban' }); }
   }).catch(() => {});
+  stopIdentityBans = onSnapshot(query(collection(db,'identityBans'),orderBy('createdAt','desc')),snapshot=>{
+    const list=document.querySelector('#identity-ban-list');list.replaceChildren();
+    snapshot.forEach(item=>{const data=item.data(),row=document.createElement('article');row.className='admin-announcement';
+      const text=document.createElement('p');text.textContent=`${data.kind==='email'?'E-mail':'Discord'} : ${data.value} · ${data.reason} · ${data.expiresAt?.toDate?.().toLocaleString('fr-FR')||'Permanent'}`;
+      const remove=document.createElement('button');remove.type='button';remove.textContent='Débannir cet identifiant';remove.className='remove-announcement';
+      remove.onclick=async()=>{remove.disabled=true;try{await deleteDoc(doc(db,'identityBans',item.id));}catch{document.querySelector('#identity-status').textContent='Débannissement refusé.';remove.disabled=false;}};
+      row.append(text,remove);list.append(row);
+    });if(snapshot.empty)list.textContent='Aucun identifiant banni.';
+  },()=>{document.querySelector('#identity-status').textContent='Impossible de charger les identifiants bannis.';});
   startSanctions();
   stopNetworkBans = onSnapshot(query(collection(db, 'networkBans'), orderBy('createdAt', 'desc')), snapshot => {
     const list = document.querySelector('#network-ban-list'); list.replaceChildren();
@@ -270,6 +281,7 @@ adminAddForm.addEventListener("submit", async (event) => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  stopIdentityBans?.(); stopIdentityBans=null; document.querySelector('#identity-ban-list').replaceChildren();
   stopNetworkBans?.(); stopNetworkBans = null; document.querySelector('#network-ban-list').replaceChildren();
   stopBanList?.(); stopBanList = null; stopOwnBan?.(); stopOwnBan = null; banList.replaceChildren();
   stopSanctions?.(); stopSanctions = null;
@@ -319,4 +331,14 @@ onAuthStateChanged(auth, async (user) => {
 
 onSnapshot(query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(30)), renderAnnouncements, () => {
   if (isAdmin) adminStatus.textContent = "Active Firebase Firestore et ses règles pour publier des annonces.";
+});
+
+document.querySelector('#identity-ban-form').addEventListener('submit',async event=>{
+ event.preventDefault();if(!isAdmin||!auth.currentUser)return;
+ const kind=document.querySelector('#identity-kind').value,value=normalizeIdentity(kind,document.querySelector('#identity-value').value),reason=document.querySelector('#identity-reason').value.trim(),duration=document.querySelector('#identity-duration').value,status=document.querySelector('#identity-status');
+ if(!value||!reason){status.textContent='Indique une adresse e-mail valide ou un identifiant Discord numérique de 17 à 20 chiffres, et un motif.';return;}
+ const button=event.target.querySelector('button');button.disabled=true;
+ try{await setDoc(doc(db,'identityBans',kind+':'+value),{kind,value,reason,expiresAt:duration==='permanent'?null:Timestamp.fromMillis(Date.now()+Number(duration)*3600000),createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});event.target.reset();status.textContent='Identifiant banni. Il sera bloqué même sans compte HN préexistant.';}
+ catch{status.textContent='Bannissement refusé. Vérifie tes droits ; ton propre identifiant et celui du fondateur sont protégés.';}
+ finally{button.disabled=false;}
 });

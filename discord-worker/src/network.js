@@ -1,3 +1,4 @@
+import { identityKeys } from '../../identity-bans.js';
 import { forumRead, forumWrite } from './forum.js';
 export const PROJECT = 'heivoli-network-408f3';
 export const API_KEY = 'AIzaSyDKXFI0a1H1lnWIRI-qXor45RQ5R5qAMJk';
@@ -85,6 +86,10 @@ export async function networkAPI(request,env) {
     const founder=user.emailVerified && user.email==='heivolipro@gmail.com';
     const ownBan=await read(`bans/${user.localId}`);
     if(!founder && active(ownBan)) return reply({error:`Compte banni. Motif : ${ownBan.reason}`},403);
+    if(!founder) for(const key of identityKeys(user)) {
+      const identityBan=await read(`identityBans/${encodeURIComponent(key)}`);
+      if(active(identityBan)) return reply({error:`Identifiant banni. Motif : ${identityBan.reason}`},403);
+    }
     const path=new URL(request.url).pathname;
     if(path==='/api/network-ban' || path==='/api/network-unban') {
       const admin=founder || (user.emailVerified && user.email && !!await read(`admins/${encodeURIComponent(user.email)}`));
