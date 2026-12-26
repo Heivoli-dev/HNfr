@@ -24,3 +24,9 @@
 @media (max-width: 800px) { .console-grid { gap: 20px; } .console-grid .console-choice { padding: 24px; } .console-scene-picker { height: 230px; } .console-photo { height: 220px; width: 95%; } .console-disc { width: 190px; } }
 @media (max-width: 600px) { .console-grid { grid-template-columns: 1fr; } .console-coming { grid-template-columns: 1fr; } .console-heading h1 { font-size: clamp(36px, 9vw, 48px); } }
 @media (prefers-reduced-motion: reduce) { .console-action { transition: none; } }
+
+@media (min-width: 1000px) {
+  .console-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .console-grid .console-choice .console-action { margin-top: auto; }
+  .console-grid .console-disc { max-width: 95%; }
+}

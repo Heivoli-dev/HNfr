@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; connect-src https://api.github.com https://raw.githubusercontent.com https://heivoli-discord-auth.heivoli-discord-auth.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://heivoli-network-408f3.firebaseapp.com; style-src 'self'; img-src 'self' data: https://i.ibb.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Avec WiiU Presence, affiche ton jeu Wii U, son logo et ton temps de jeu sur Discord. Télécharge le pack Aroma et suis le guide." />
+    <meta property="og:site_name" content="Heivoli Network" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Logiciels Wii U — Heivoli Network" />
+    <meta property="og:description" content="Avec WiiU Presence, affiche ton jeu Wii U, son logo et ton temps de jeu sur Discord. Télécharge le pack Aroma et suis le guide." />
+    <meta property="og:url" content="https://heivoli-network.fr/logiciels-wii-u.html" />
+    <meta property="og:image" content="https://heivoli-network.fr/assets/og-banner.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="600" />
+    <meta property="og:image:alt" content="Heivoli Network" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Logiciels Wii U — Heivoli Network" />
+    <meta name="twitter:description" content="Avec WiiU Presence, affiche ton jeu Wii U, son logo et ton temps de jeu sur Discord. Télécharge le pack Aroma et suis le guide." />
+    <meta name="twitter:image" content="https://heivoli-network.fr/assets/og-banner.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=2" />
+    <link rel="apple-touch-icon" sizes="64x64" href="/favicon.png?v=2" />
+    <title>Logiciels Wii U — Heivoli Network</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="redesign.css?v=projects-1" />
+    <link rel="stylesheet" href="logiciels.css?v=qr-3" />
+    <link rel="stylesheet" href="navigation.css?v=rules-1" />
+    <link rel="stylesheet" href="theme-blanc.css" />
+      <link rel="stylesheet" href="glass.css?v=3" />
+    <link rel="stylesheet" href="console-selector.css?v=1" />
+  <link rel="stylesheet" href="access-guard.css?v=1" /></head>
+  <body><!--email_off-->
+    <a class="skip-link" href="#main-content">Aller au contenu</a>
+    <header class="site-header"><a class="brand" href="index.html" aria-label="Heivoli Network — accueil"><span class="brand-image-frame"><img class="brand-image" src="https://i.ibb.co/b5B2zZrW/Design-sans-titre-removebg-preview.png" alt="HN" width="500" height="500" /></span></a>
+      <nav id="site-nav" class="site-nav" aria-label="Navigation principale">
+        <a href="index.html#annonces">Annonces</a><a href="tickets.html">Tickets</a><a href="joueurs.html">Joueurs</a><a href="forum.html">Forum</a><a href="projets.html">Projets 3DS</a><a href="logiciels.html" aria-current="page">Logiciels</a><a href="reseaux.html">Réseaux</a>
+        <a id="account-trigger" class="account-link" href="profil.html" aria-label="Mon compte"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="12" r="5" fill="currentColor"/><path d="M6 26c1-10 19-10 20 0" fill="currentColor"/></svg></a>
+      </nav>
+      <span class="header-note">La passion Nintendo, ensemble.</span>
+    </header>
+
+    <main id="main-content" class="section-shell software-main">
+      <a class="console-back" href="logiciels.html">← Toutes les consoles</a>
+      <section class="software-heading">
+        <p class="eyebrow"><span></span> NINTENDO WII U</p>
+        <h1>Les logiciels<br><em>Wii U.</em></h1>
+        <p>Ton jeu sur la console, ton activité sur Discord.</p>
+      </section>
+      <article class="software-card">
+        <div class="software-copy">
+          <p class="software-label">AROMA · DISCORD</p>
+          <h2>WiiU <em>Presence</em></h2>
+          <p>Tu lances un jeu sur ta Wii U. Tes amis voient son nom, son logo s’il est disponible et le temps écoulé sur ton profil Discord. Tu changes de jeu ? Ton profil suit.</p>
+          <p>Le plugin démarre avec Aroma et envoie le nom du jeu à ton ordinateur par le réseau de la maison. Le lanceur transmet ton activité à Discord. Garde le terminal et Discord ouverts pendant la partie.</p>
+          <h3>Première connexion</h3>
+          <ol class="software-features">
+            <li><strong>1. Prépare la carte SD.</strong> Décompresse le pack sur ton ordinateur. Console éteinte, copie le contenu du dossier <strong>sd</strong> à la racine de la carte. Remets-la dans la Wii U.</li>
+            <li><strong>2. Ouvre le lanceur.</strong> Sur le même réseau que la console, lance Discord et active le partage d’activité. Double-clique sur <strong>WiiU Presence.command</strong> sur Mac ou <strong>WiiU Presence.bat</strong> sur Windows. Repère l’adresse IPv4 de ton ordinateur.</li>
+            <li><strong>3. Relie la console.</strong> Démarre sous Aroma. Appuie sur <strong>L + bas + −</strong>, puis ouvre <strong>WiiU Presence → Advanced</strong>. Entre l’adresse de l’ordinateur, garde le port 5005 et ferme le menu.</li>
+            <li><strong>4. Confirme.</strong> Vérifie la console détectée dans le terminal, tape <strong>o</strong> puis Entrée. Lance ton jeu !</li>
+          </ol>
+        </div>
+        <div class="software-downloads">
+          <p class="release-note">Il te faut une Wii U avec Aroma, Discord sur ordinateur et <a href="https://www.python.org/downloads/">Python 3.13</a>.</p>
+          <a class="download-button download-pc" href="https://github.com/Heivoli-dev/WiiU-Presence/releases/latest/download/WiiU-Presence.zip"><span>Wii U · Mac · Windows</span><strong>Télécharger WiiU Presence</strong><small>Plugin Aroma et lanceurs · ZIP</small></a>
+          <p class="release-note">Exemple sur Discord<br><strong>Splatoon</strong><br>Sur Wii U<br>Par Heivoli Network</p>
+          <a class="console-back" href="https://github.com/Heivoli-dev/WiiU-Presence">Code source et assistance ↗</a>
+        </div>
+      </article>
+      <aside class="software-help"><span aria-hidden="true">i</span><p><strong>Les fois suivantes</strong>, ouvre Discord et le lanceur sur ton ordinateur. Aroma s’occupe du reste. Pour arrêter le partage, appuie sur <strong>Ctrl + C</strong> dans le terminal. Le menu Wii U peut aussi apparaître sur ton profil.</p></aside>
+    </main>
+    <footer class="section-shell site-legal-footer"><p><a href="conditions.html#conditions">Conditions d’utilisation</a> · <a href="conditions.html#regles">Règles de la communauté</a> · <a href="conditions.html#confidentialite">Confidentialité</a> · <a href="mailto:contact@heivoli-network.fr">contact@heivoli-network.fr</a></p></footer>
+      <script type="module" src="sons.js?v=1"></script>
+      <script type="module" src="site-account.js?v=mail-1"></script>
+      <script type="module" src="menu3ds.js?v=1"></script>
+  <!--/email_off--><script type="module" src="access-guard.js?v=1"></script></body>
+</html>
